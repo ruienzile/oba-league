@@ -193,6 +193,35 @@ footer {
 <footer>
   OBA LEAGUE © 2026 — ALL RIGHTS RESERVED
 </footer>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://xfedrgofifncliejzkwr.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_-8XPGkr5_sdBanYetaJFww_s-HjYY1C";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function testConnection() {
+    const { data, error } = await supabaseClient
+        .from("seasons")
+        .select("*");
+
+    if (error) {
+        console.error("OBA Database Error:", error);
+        return;
+    }
+
+    console.log("OBA DATABASE CONNECTED!", data);
+}
+
+testConnection();
+</script>
+
 
 </body>
 </html>
