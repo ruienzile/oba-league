@@ -4,14 +4,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OBA | Official League Hub</title>
+<title>OBA | Oceania Basketball Association</title>
+<meta name="description" content="Official Oceania Basketball Association league hub. Fixtures, standings, results and player statistics.">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #080710;
+  --panel: rgba(20,15,34,.88);
+  --purple: #873cff;
+  --bright: #b58aff;
+  --border: rgba(155,94,255,.27);
+  --muted: #9992ad;
+  --white: #f7f3ff;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html { scroll-behavior: smooth; }
+
 body {
-  background: #080b14;
-  color: white;
-  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  font-family: Inter, sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -20,208 +38,953 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  pointer-events: none;
+  z-index: -3;
   background:
-    radial-gradient(ellipse at 50% 0%, #172b50 0%, transparent 55%),
-    linear-gradient(135deg, #080b14, #10182b);
-  z-index: -2;
+    radial-gradient(ellipse at 50% 0%, #32105c 0%, transparent 45%),
+    radial-gradient(ellipse at 10% 60%, #1d0b35 0%, transparent 40%),
+    linear-gradient(145deg,#080710,#10091c 55%,#080710);
 }
 
-.lightning {
+.storm {
   position: fixed;
   inset: 0;
+  z-index: -2;
   pointer-events: none;
-  z-index: -1;
-  opacity: .25;
-  background: linear-gradient(115deg, transparent 40%, #2458ff 41%, transparent 42%);
-  background-size: 250% 250%;
-  animation: storm 5s linear infinite;
+  opacity: .22;
+  background:
+    linear-gradient(115deg,transparent 43%,#a16aff 43.2%,transparent 43.6%),
+    linear-gradient(65deg,transparent 65%,#702cff 65.2%,transparent 65.5%);
+  background-size: 180% 180%;
+  animation: lightning 9s ease-in-out infinite;
 }
 
-@keyframes storm {
-  0% { background-position: 100% 0; opacity: .05; }
-  45% { opacity: .2; }
-  50% { opacity: .5; }
-  55% { opacity: .1; }
-  100% { background-position: 0 100%; opacity: .05; }
+@keyframes lightning {
+  0%,80%,100% { opacity:.08; background-position:100% 0; }
+  82% { opacity:.45; }
+  84% { opacity:.12; }
+  87% { opacity:.35; }
+  90% { opacity:.08; background-position:0 100%; }
+}
+
+.glow {
+  position: fixed;
+  width: 450px;
+  height: 450px;
+  border-radius: 50%;
+  background: #7626ff;
+  filter: blur(170px);
+  opacity: .12;
+  pointer-events: none;
+  z-index: -1;
+  top: 15%;
+  left: 35%;
 }
 
 header {
-  padding: 25px 8%;
+  height: 76px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #263653;
-  background: #080b14cc;
+  justify-content: space-between;
+  padding: 0 5%;
+  background: rgba(8,7,16,.94);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
 }
 
 .logo {
-  font-size: 30px;
+  font-family: 'Barlow Condensed',sans-serif;
   font-weight: 900;
-  letter-spacing: 5px;
-  color: #69a5ff;
+  font-size: 36px;
+  letter-spacing: 3px;
+  color: white;
+  text-shadow: 0 0 22px #8e42ff;
 }
 
-nav a {
-  color: #cbd5e1;
-  text-decoration: none;
-  margin-left: 24px;
-  font-size: 13px;
-  font-weight: bold;
+.logo span { color: #a66aff; }
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-nav a:hover { color: #69a5ff; }
+nav button {
+  border: none;
+  background: transparent;
+  color: #bdb5cc;
+  padding: 12px 14px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+  letter-spacing: .5px;
+}
+
+nav button:hover,
+nav button.active {
+  color: white;
+  background: rgba(131,59,255,.15);
+  border-bottom: 2px solid var(--purple);
+}
+
+.login-btn,.primary-btn {
+  background: linear-gradient(110deg,#6720db,#a04cff);
+  color: white;
+  border: 1px solid #a66aff;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 0 20px #822eff33;
+  transition: .2s;
+}
+
+.login-btn:hover,.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px #873cff77;
+}
 
 .hero {
+  min-height: 490px;
+  padding: 100px 20px 75px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 110px 20px 90px;
+  position: relative;
+  overflow: hidden;
 }
 
-.tag {
-  color: #70aaff;
-  letter-spacing: 5px;
-  font-size: 12px;
-  font-weight: bold;
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center,rgba(104,38,205,.22),transparent 65%);
+  pointer-events: none;
 }
 
-h1 {
-  font-size: clamp(55px, 10vw, 105px);
+.eyebrow {
+  color: #bd91ff;
+  font-size: 11px;
+  letter-spacing: 6px;
+  font-weight: 800;
+}
+
+.hero h1 {
+  font-family: 'Barlow Condensed',sans-serif;
+  font-size: clamp(75px,13vw,145px);
   font-weight: 900;
-  margin: 18px 0;
-  letter-spacing: 8px;
-  text-shadow: 0 0 35px #2364ff77;
+  letter-spacing: 7px;
+  line-height: 1;
+  margin: 15px 0;
+  text-shadow: 0 0 25px #8c38ff,0 0 70px #7226dd66;
 }
 
-.hero p { color: #aab7ca; }
+.hero h1 span { color: #ad7aff; }
 
-.section {
-  padding: 35px 8%;
+.hero h2 {
+  font-size: clamp(13px,2vw,20px);
+  letter-spacing: 5px;
+  font-weight: 800;
+  margin-bottom: 17px;
 }
 
-.section h2 {
-  font-size: 25px;
-  margin-bottom: 25px;
-  letter-spacing: 2px;
+.hero p {
+  color: #aaa1bb;
+  letter-spacing: 3px;
+  font-size: 12px;
 }
 
-.cards {
+.hero-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 35px;
+}
+
+.secondary-btn {
+  background: rgba(10,7,18,.65);
+  color: white;
+  border: 1px solid #8e48ff;
+  padding: 12px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.secondary-btn:hover { background: #29144a; }
+
+.container {
+  width: 92%;
+  max-width: 1500px;
+  margin: auto;
+  padding-bottom: 65px;
+}
+
+.page { display: none; animation: appear .35s ease; }
+.page.active { display: block; }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 30px 0 20px;
+}
+
+.section-heading h2 {
+  font-family: 'Barlow Condensed',sans-serif;
+  font-size: 30px;
+  letter-spacing: 1.5px;
+}
+
+.section-heading h2 span { color: #a875ff; }
+
+.section-heading p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  grid-template-columns: 1.1fr 1.1fr .95fr;
+  gap: 18px;
 }
 
-.card {
-  background: linear-gradient(145deg, #17233b, #0c1220);
-  border: 1px solid #283d61;
-  border-radius: 12px;
-  padding: 28px;
-  min-height: 130px;
+.panel {
+  background: linear-gradient(145deg,rgba(26,19,42,.95),rgba(12,10,21,.95));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 15px 40px #0005;
+  overflow: hidden;
   transition: .25s;
 }
 
-.card:hover {
-  transform: translateY(-5px);
-  border-color: #5595ff;
-  box-shadow: 0 0 25px #2563eb33;
+.panel:hover {
+  border-color: #a06aff88;
+  box-shadow: 0 0 25px #752aff17;
 }
 
-.card h3 { margin-bottom: 12px; color: #75aaff; }
-.card p { color: #aab7ca; font-size: 14px; }
+.panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title h3 {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.panel-title a {
+  color: #b38aff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th {
+  text-align: left;
+  color: #9389a9;
+  font-size: 10px;
+  padding: 10px 5px;
+  font-weight: 700;
+}
+
+td {
+  padding: 13px 5px;
+  border-bottom: 1px solid #ffffff0c;
+}
+
+tr:last-child td { border: none; }
+
+.rank { color: #b17bff; font-weight: 900; }
+.team-name { font-weight: 700; }
+.muted { color: var(--muted); }
+
+.game-row {
+  display: grid;
+  grid-template-columns: 1fr 65px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #ffffff10;
+}
+
+.game-row:last-child { border: none; }
+
+.game-team {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.vs {
+  text-align: center;
+  color: #a77bff;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.game-date {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ffffff10;
+}
+
+.player-row:last-child { border: none; }
+
+.avatar {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: linear-gradient(140deg,#9b56ff,#28124a);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+
+.player-info { flex: 1; font-size: 12px; font-weight: 800; }
+.player-stat { color: #ae7bff; font-weight: 900; font-size: 12px; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 16px;
+  margin: 25px 0;
+}
+
+.stat-card {
+  background: linear-gradient(145deg,#24133c,#100c1b);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 23px;
+}
+
+.stat-card p { color: var(--muted); font-size: 11px; }
+.stat-card strong {
+  display: block;
+  font-family: 'Barlow Condensed',sans-serif;
+  font-size: 37px;
+  margin-top: 8px;
+  color: #c5a1ff;
+}
+
+.content-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 25px;
+  border-radius: 14px;
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
+.empty {
+  padding: 35px 15px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.select {
+  background: #171024;
+  border: 1px solid #7040a9;
+  color: white;
+  padding: 10px 13px;
+  border-radius: 7px;
+  outline: none;
+}
+
+.status {
+  display: inline-block;
+  color: #c09aff;
+  background: #7734db22;
+  border: 1px solid #8d4bff44;
+  border-radius: 20px;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.notice {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+  padding: 15px 0;
+}
 
 footer {
   text-align: center;
-  padding: 35px;
-  color: #64748b;
-  border-top: 1px solid #263653;
-  margin-top: 60px;
+  border-top: 1px solid var(--border);
+  padding: 32px 15px;
+  color: #746a87;
+  font-size: 11px;
+  letter-spacing: 3px;
 }
 
-@media(max-width: 600px) {
-  header { flex-direction: column; gap: 18px; }
-  nav a { margin: 0 7px; }
+footer strong { color: #b68aff; }
+
+.mobile-note { display: none; }
+
+@media(max-width:1000px) {
+  .dashboard-grid { grid-template-columns: 1fr 1fr; }
+  .dashboard-grid .panel:last-child { grid-column: span 2; }
+  nav { gap: 0; }
+  nav button { padding: 10px 8px; font-size: 10px; }
+}
+
+@media(max-width:650px) {
+  header {
+    height: auto;
+    min-height: 70px;
+    flex-wrap: wrap;
+    padding: 12px 4%;
+  }
+  .logo { font-size: 29px; }
+  nav {
+    width: 100%;
+    overflow-x: auto;
+    order: 3;
+    padding-top: 10px;
+  }
+  nav button { flex-shrink: 0; }
+  .login-btn { padding: 9px 13px; font-size: 11px; }
+  .hero { min-height: 390px; padding: 65px 15px; }
+  .hero h2 { letter-spacing: 2px; }
+  .eyebrow { letter-spacing: 3px; }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .dashboard-grid .panel:last-child { grid-column: auto; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .container { width: 94%; }
+  .section-heading h2 { font-size: 25px; }
+  .hero-actions { flex-wrap: wrap; justify-content: center; }
+  .mobile-note { display: block; }
 }
 </style>
 </head>
-<body>
 
-<div class="lightning"></div>
+<body>
+<div class="storm"></div>
+<div class="glow"></div>
 
 <header>
-  <div class="logo">OBA.</div>
+  <div class="logo">OBA<span>.</span></div>
+
   <nav>
-    <a href="#home">HOME</a>
-    <a href="#fixtures">FIXTURES</a>
-    <a href="#standings">STANDINGS</a>
-    <a href="#mvp">MVP RACE</a>
+    <button class="active" onclick="showPage('home',this)">HOME</button>
+    <button onclick="showPage('standings',this)">STANDINGS</button>
+    <button onclick="showPage('fixtures',this)">FIXTURES</button>
+    <button onclick="showPage('stats',this)">STATS</button>
+    <button onclick="showPage('mvp',this)">MVP RACE</button>
+    <button onclick="showPage('admin',this)">ADMIN</button>
   </nav>
+
+  <button class="login-btn" onclick="showPage('admin')">ADMIN LOGIN</button>
 </header>
 
-<section class="hero" id="home">
-  <div class="tag">OFFICIAL BASKETBALL ASSOCIATION</div>
-  <h1>OBA LEAGUE</h1>
-  <p>One league. One champion. One legacy.</p>
+<section class="hero" id="hero">
+  <div class="eyebrow">THE OFFICIAL LEAGUE HUB</div>
+  <h1>OBA<span>.</span></h1>
+  <h2>OCEANIA BASKETBALL ASSOCIATION</h2>
+  <p>COMPETE &nbsp; • &nbsp; PLAY &nbsp; • &nbsp; BE THE BEST</p>
+
+  <div class="hero-actions">
+    <button class="primary-btn" onclick="showPage('standings')">VIEW STANDINGS</button>
+    <button class="secondary-btn" onclick="showPage('fixtures')">VIEW FIXTURES</button>
+  </div>
 </section>
 
-<section class="section" id="fixtures">
-  <h2>UPCOMING GAMES</h2>
-  <div class="cards">
-    <div class="card">
-      <h3>UPCOMING FIXTURES</h3>
-      <p>Game schedules will appear here.</p>
+<main class="container">
+
+<!-- HOME -->
+<section class="page active" id="home">
+
+  <div class="section-heading">
+    <h2>LEAGUE <span>OVERVIEW</span></h2>
+    <select class="select" id="seasonSelect" onchange="changeSeason()">
+      <option value="">Loading seasons...</option>
+    </select>
+  </div>
+
+  <div class="dashboard-grid">
+
+    <div class="panel">
+      <div class="panel-title">
+        <h3>🏆 LEAGUE STANDINGS</h3>
+        <a onclick="showPage('standings')">VIEW ALL →</a>
+      </div>
+      <div id="homeStandings">
+        <div class="empty">Loading standings...</div>
+      </div>
     </div>
-    <div class="card">
-      <h3>GAME RESULTS</h3>
-      <p>Latest league results will appear here.</p>
+
+    <div class="panel">
+      <div class="panel-title">
+        <h3>📅 UPCOMING FIXTURES</h3>
+        <a onclick="showPage('fixtures')">VIEW ALL →</a>
+      </div>
+      <div id="homeFixtures">
+        <div class="empty">Loading fixtures...</div>
+      </div>
     </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <h3>⭐ MVP RACE</h3>
+        <a onclick="showPage('mvp')">VIEW ALL →</a>
+      </div>
+      <div id="homeMVP">
+        <div class="empty">Loading players...</div>
+      </div>
+    </div>
+
   </div>
 </section>
 
-<section class="section" id="standings">
-  <h2>LEAGUE STANDINGS</h2>
-  <div class="card">
-    <p>Official team rankings and points will appear here.</p>
+<!-- STANDINGS -->
+<section class="page" id="standings">
+  <div class="section-heading">
+    <h2>LEAGUE <span>STANDINGS</span></h2>
+    <p>OFFICIAL TEAM RANKINGS</p>
+  </div>
+  <div class="content-panel">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>TEAM</th>
+          <th>W</th>
+          <th>L</th>
+          <th>PTS</th>
+          <th>STREAK</th>
+        </tr>
+      </thead>
+      <tbody id="fullStandings">
+        <tr><td colspan="6" class="empty">Loading standings...</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
-<section class="section" id="mvp">
-  <h2>MVP RACE</h2>
-  <div class="card">
-    <p>Player statistics and MVP rankings will appear here.</p>
+<!-- FIXTURES -->
+<section class="page" id="fixtures">
+  <div class="section-heading">
+    <h2>GAME <span>FIXTURES</span></h2>
+    <p>UPCOMING MATCHUPS & RESULTS</p>
+  </div>
+  <div class="content-panel">
+    <table>
+      <thead>
+        <tr>
+          <th>DATE & TIME</th>
+          <th>HOME TEAM</th>
+          <th>AWAY TEAM</th>
+          <th>SCORE</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+      <tbody id="fullFixtures">
+        <tr><td colspan="5" class="empty">Loading fixtures...</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
+
+<!-- STATS -->
+<section class="page" id="stats">
+  <div class="section-heading">
+    <h2>PLAYER <span>STATISTICS</span></h2>
+    <p>SEASON PERFORMANCE</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><p>REGISTERED PLAYERS</p><strong id="totalPlayers">0</strong></div>
+    <div class="stat-card"><p>GAMES PLAYED</p><strong id="gamesPlayed">0</strong></div>
+    <div class="stat-card"><p>TEAMS</p><strong id="totalTeams">0</strong></div>
+    <div class="stat-card"><p>SEASONS</p><strong id="totalSeasons">0</strong></div>
+  </div>
+  <div class="content-panel">
+    <table>
+      <thead>
+        <tr>
+          <th>PLAYER</th>
+          <th>PTS</th>
+          <th>AST</th>
+          <th>REB</th>
+          <th>BLK</th>
+          <th>STL</th>
+        </tr>
+      </thead>
+      <tbody id="fullStats">
+        <tr><td colspan="6" class="empty">Loading player statistics...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- MVP -->
+<section class="page" id="mvp">
+  <div class="section-heading">
+    <h2>MVP <span>RACE</span></h2>
+    <p>TOP PERFORMERS OF THE SEASON</p>
+  </div>
+  <div class="content-panel">
+    <table>
+      <thead>
+        <tr>
+          <th>RANK</th>
+          <th>PLAYER</th>
+          <th>PPG</th>
+          <th>APG</th>
+          <th>RPG</th>
+          <th>SPG</th>
+          <th>BPG</th>
+        </tr>
+      </thead>
+      <tbody id="fullMVP">
+        <tr><td colspan="7" class="empty">Loading MVP race...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section class="page" id="admin">
+  <div class="section-heading">
+    <h2>OBA <span>ADMINISTRATION</span></h2>
+    <span class="status">ADMIN AREA</span>
+  </div>
+
+  <div class="content-panel">
+    <h3>LEAGUE MANAGEMENT</h3>
+    <p class="notice">
+      The administration dashboard is being developed.
+      It will allow authorised administrators to manage teams,
+      create seasons, publish fixtures, enter game results and
+      update player statistics.
+    </p>
+    <p class="notice">
+      Admin authentication and secure management controls
+      will be added in the next development stage.
+    </p>
+  </div>
+</section>
+
+</main>
 
 <footer>
-  OBA LEAGUE © 2026 — ALL RIGHTS RESERVED
+  <strong>OBA</strong> &nbsp; • &nbsp; OCEANIA BASKETBALL ASSOCIATION
+  <br><br>
+  COMPETE • PLAY • BE THE BEST
+  <br><br>
+  © 2026 OBA. ALL RIGHTS RESERVED.
 </footer>
-  
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://xfedrgofifncliejzkwr.supabase.co";
+/* =====================================
+   SUPABASE CONNECTION
+===================================== */
 
+const SUPABASE_URL = "https://xfedrgofifncliejzkwr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_-8XPGkr5_sdBanYetaJFww_s-HjYY1C";
 
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
-async function testConnection() {
-    const { data, error } = await supabaseClient
-        .from("seasons")
-        .select("*");
+let seasons = [];
+let teams = [];
+let seasonTeams = [];
+let games = [];
+let playerStats = [];
+let currentSeason = null;
 
-    if (error) {
-        console.error("OBA Database Error:", error);
-        return;
-    }
+function showPage(page,button) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
 
-    console.log("OBA DATABASE CONNECTED!", data);
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  if(button) button.classList.add('active');
+
+  document.getElementById('hero').style.display =
+    page === 'home' ? 'flex' : 'none';
+
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-testConnection();
-</script>
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
 
+function teamName(id) {
+  return teams.find(t => t.id === id)?.name || 'Unknown Team';
+}
+
+function formatDate(date) {
+  if (!date) return 'TBC';
+  return new Date(date).toLocaleString('en-AU',{
+    day:'numeric',month:'short',hour:'numeric',minute:'2-digit'
+  });
+}
+
+async function loadLeague() {
+  try {
+    const results = await Promise.all([
+      db.from('seasons').select('*').order('created_at',{ascending:false}),
+      db.from('teams').select('*').order('name'),
+      db.from('games').select('*').order('scheduled_at'),
+      db.from('player_stats').select('*'),
+      db.from('season_teams').select('*')
+    ]);
+
+    for (let i=0;i<results.length;i++) {
+      if (results[i].error) throw results[i].error;
+    }
+
+    seasons = results[0].data || [];
+    teams = results[1].data || [];
+    games = results[2].data || [];
+    playerStats = results[3].data || [];
+    seasonTeams = results[4].data || [];
+
+    document.getElementById('totalTeams').textContent = teams.length;
+    document.getElementById('totalSeasons').textContent = seasons.length;
+
+    const select = document.getElementById('seasonSelect');
+
+    if (!seasons.length) {
+      select.innerHTML = '<option value="">No seasons created yet</option>';
+      renderAll();
+      return;
+    }
+
+    select.innerHTML = seasons.map(s =>
+      `<option value="${esc(s.id)}">${esc(s.name)}</option>`
+    ).join('');
+
+    currentSeason = seasons[0].id;
+    select.value = currentSeason;
+
+    renderAll();
+
+  } catch(error) {
+    console.error('OBA database error:',error);
+
+    document.getElementById('homeStandings').innerHTML =
+      '<div class="empty">Could not load league data. Check your Supabase connection.</div>';
+
+    document.getElementById('homeFixtures').innerHTML =
+      '<div class="empty">Database connection unavailable.</div>';
+
+    document.getElementById('homeMVP').innerHTML =
+      '<div class="empty">Database connection unavailable.</div>';
+  }
+}
+
+function changeSeason() {
+  currentSeason = document.getElementById('seasonSelect').value;
+  renderAll();
+}
+
+function getSeasonGames() {
+  return games.filter(g => g.season_id === currentSeason);
+}
+
+function getSeasonStats() {
+  return playerStats.filter(p => p.season_id === currentSeason);
+}
+
+function getStandings() {
+  const entries = seasonTeams
+    .filter(t => t.season_id === currentSeason)
+    .map(t => ({
+      ...t,
+      name: teamName(t.team_id)
+    }));
+
+  return entries.sort((a,b) =>
+    (b.points || 0) - (a.points || 0) ||
+    (b.wins || 0) - (a.wins || 0)
+  );
+}
+
+function getMVP() {
+  const rows = getSeasonStats();
+  const players = {};
+
+  rows.forEach(p => {
+    if (!players[p.player_name]) {
+      players[p.player_name] = {
+        name:p.player_name,
+        games:new Set(),
+        points:0,assists:0,rebounds:0,blocks:0,steals:0
+      };
+    }
+
+    const player = players[p.player_name];
+    if(p.game_id) player.games.add(p.game_id);
+    player.points += p.points || 0;
+    player.assists += p.assists || 0;
+    player.rebounds += p.rebounds || 0;
+    player.blocks += p.blocks || 0;
+    player.steals += p.steals || 0;
+  });
+
+  return Object.values(players).map(p => {
+    const count = Math.max(p.games.size,1);
+    return {
+      ...p,
+      ppg:p.points/count,
+      apg:p.assists/count,
+      rpg:p.rebounds/count,
+      bpg:p.blocks/count,
+      spg:p.steals/count
+    };
+  }).sort((a,b) => b.ppg-a.ppg);
+}
+
+function renderAll() {
+  const standings = getStandings();
+  const fixtures = getSeasonGames();
+  const stats = getSeasonStats();
+  const mvp = getMVP();
+
+  const teamRows = standings.map((t,i) => `
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td class="team-name">${esc(t.name)}</td>
+      <td>${t.wins || 0}</td>
+      <td>${t.losses || 0}</td>
+      <td>${t.points || 0}</td>
+      <td>${t.winning_streak ? '🔥' : '-'}</td>
+    </tr>
+  `).join('');
+
+  const emptyTeams = '<tr><td colspan="6" class="empty">No standings available yet. Add teams to this season through the admin panel.</td></tr>';
+
+  document.getElementById('fullStandings').innerHTML =
+    teamRows || emptyTeams;
+
+  document.getElementById('homeStandings').innerHTML =
+    teamRows
+      ? `<table><thead><tr><th>#</th><th>TEAM</th><th>W-L</th><th>PTS</th></tr></thead><tbody>${
+        standings.slice(0,5).map((t,i)=>`
+          <tr>
+            <td class="rank">${i+1}</td>
+            <td class="team-name">${esc(t.name)}</td>
+            <td>${t.wins||0}-${t.losses||0}</td>
+            <td>${t.points||0}</td>
+          </tr>`).join('')
+        }</tbody></table>`
+      : '<div class="empty">No teams in this season yet.</div>';
+
+  const orderedGames = fixtures.slice().sort((a,b) =>
+    new Date(a.scheduled_at || 0) - new Date(b.scheduled_at || 0)
+  );
+
+  document.getElementById('fullFixtures').innerHTML =
+    orderedGames.map(g => `
+      <tr>
+        <td>${esc(formatDate(g.scheduled_at))}</td>
+        <td>${esc(teamName(g.home_team_id))}</td>
+        <td>${esc(teamName(g.away_team_id))}</td>
+        <td>${g.home_score ?? '-'} : ${g.away_score ?? '-'}</td>
+        <td><span class="status">${esc(g.status || 'upcoming')}</span></td>
+      </tr>
+    `).join('') ||
+    '<tr><td colspan="5" class="empty">No fixtures have been published yet.</td></tr>';
+
+  document.getElementById('homeFixtures').innerHTML =
+    orderedGames.length
+      ? orderedGames.slice(0,3).map(g => `
+        <div class="game-row">
+          <div class="game-team">${esc(teamName(g.home_team_id))}</div>
+          <div class="vs">VS</div>
+          <div class="game-team">${esc(teamName(g.away_team_id))}</div>
+          <div class="game-date" style="grid-column:1/4">
+            ${esc(formatDate(g.scheduled_at))}
+          </div>
+        </div>
+      `).join('')
+      : '<div class="empty">No upcoming fixtures yet.</div>';
+
+  document.getElementById('fullMVP').innerHTML =
+    mvp.map((p,i)=>`
+      <tr>
+        <td class="rank">${i+1}</td>
+        <td class="team-name">${esc(p.name)}</td>
+        <td>${p.ppg.toFixed(1)}</td>
+        <td>${p.apg.toFixed(1)}</td>
+        <td>${p.rpg.toFixed(1)}</td>
+        <td>${p.spg.toFixed(1)}</td>
+        <td>${p.bpg.toFixed(1)}</td>
+      </tr>
+    `).join('') ||
+    '<tr><td colspan="7" class="empty">No player statistics have been added yet.</td></tr>';
+
+  document.getElementById('homeMVP').innerHTML =
+    mvp.slice(0,4).map((p,i)=>`
+      <div class="player-row">
+        <div class="rank">${i+1}</div>
+        <div class="avatar">${esc(p.name.charAt(0).toUpperCase())}</div>
+        <div class="player-info">${esc(p.name)}</div>
+        <div class="player-stat">${p.ppg.toFixed(1)} PPG</div>
+      </div>
+    `).join('') ||
+    '<div class="empty">MVP rankings will appear here once player statistics are added.</div>';
+
+  document.getElementById('fullStats').innerHTML =
+    stats.map(p=>`
+      <tr>
+        <td class="team-name">${esc(p.player_name)}</td>
+        <td>${p.points||0}</td>
+        <td>${p.assists||0}</td>
+        <td>${p.rebounds||0}</td>
+        <td>${p.blocks||0}</td>
+        <td>${p.steals||0}</td>
+      </tr>
+    `).join('') ||
+    '<tr><td colspan="6" class="empty">No player statistics available.</td></tr>';
+
+  document.getElementById('totalPlayers').textContent =
+    new Set(stats.map(p=>p.player_name)).size;
+
+  document.getElementById('gamesPlayed').textContent =
+    new Set(fixtures.filter(g=>g.status==='completed').map(g=>g.id)).size;
+}
+
+loadLeague();
+</script>
 
 </body>
 </html>
