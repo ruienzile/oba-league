@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBA | Official League Hub</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #080b14;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 0%, #172b50 0%, transparent 55%),
+    linear-gradient(135deg, #080b14, #10182b);
+  z-index: -2;
+}
+
+.lightning {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: .25;
+  background: linear-gradient(115deg, transparent 40%, #2458ff 41%, transparent 42%);
+  background-size: 250% 250%;
+  animation: storm 5s linear infinite;
+}
+
+@keyframes storm {
+  0% { background-position: 100% 0; opacity: .05; }
+  45% { opacity: .2; }
+  50% { opacity: .5; }
+  55% { opacity: .1; }
+  100% { background-position: 0 100%; opacity: .05; }
+}
+
+header {
+  padding: 25px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #263653;
+  background: #080b14cc;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: #69a5ff;
+}
+
+nav a {
+  color: #cbd5e1;
+  text-decoration: none;
+  margin-left: 24px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+nav a:hover { color: #69a5ff; }
+
+.hero {
+  text-align: center;
+  padding: 110px 20px 90px;
+}
+
+.tag {
+  color: #70aaff;
+  letter-spacing: 5px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: clamp(55px, 10vw, 105px);
+  font-weight: 900;
+  margin: 18px 0;
+  letter-spacing: 8px;
+  text-shadow: 0 0 35px #2364ff77;
+}
+
+.hero p { color: #aab7ca; }
+
+.section {
+  padding: 35px 8%;
+}
+
+.section h2 {
+  font-size: 25px;
+  margin-bottom: 25px;
+  letter-spacing: 2px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: linear-gradient(145deg, #17233b, #0c1220);
+  border: 1px solid #283d61;
+  border-radius: 12px;
+  padding: 28px;
+  min-height: 130px;
+  transition: .25s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  border-color: #5595ff;
+  box-shadow: 0 0 25px #2563eb33;
+}
+
+.card h3 { margin-bottom: 12px; color: #75aaff; }
+.card p { color: #aab7ca; font-size: 14px; }
+
+footer {
+  text-align: center;
+  padding: 35px;
+  color: #64748b;
+  border-top: 1px solid #263653;
+  margin-top: 60px;
+}
+
+@media(max-width: 600px) {
+  header { flex-direction: column; gap: 18px; }
+  nav a { margin: 0 7px; }
+}
+</style>
+</head>
+<body>
+
+<div class="lightning"></div>
+
+<header>
+  <div class="logo">OBA.</div>
+  <nav>
+    <a href="#home">HOME</a>
+    <a href="#fixtures">FIXTURES</a>
+    <a href="#standings">STANDINGS</a>
+    <a href="#mvp">MVP RACE</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div class="tag">OFFICIAL BASKETBALL ASSOCIATION</div>
+  <h1>OBA LEAGUE</h1>
+  <p>One league. One champion. One legacy.</p>
+</section>
+
+<section class="section" id="fixtures">
+  <h2>UPCOMING GAMES</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>UPCOMING FIXTURES</h3>
+      <p>Game schedules will appear here.</p>
+    </div>
+    <div class="card">
+      <h3>GAME RESULTS</h3>
+      <p>Latest league results will appear here.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="standings">
+  <h2>LEAGUE STANDINGS</h2>
+  <div class="card">
+    <p>Official team rankings and points will appear here.</p>
+  </div>
+</section>
+
+<section class="section" id="mvp">
+  <h2>MVP RACE</h2>
+  <div class="card">
+    <p>Player statistics and MVP rankings will appear here.</p>
+  </div>
+</section>
+
+<footer>
+  OBA LEAGUE © 2026 — ALL RIGHTS RESERVED
+</footer>
+
+</body>
+</html>
