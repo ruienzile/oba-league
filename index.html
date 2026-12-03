@@ -59,6 +59,8 @@ th{background:#65caff0c;color:#a9c5dc}
 @keyframes stormFlash{0%,5%,100%{opacity:0}5.3%{opacity:.8}5.8%{opacity:.08}6.2%{opacity:.45}6.8%{opacity:0}7.2%{opacity:.18}7.6%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.storm-bolt,body:after{animation:none!important;display:none}}
 
+[hidden]{display:none!important}
+#adminTools{margin-top:14px}
 </style>
 </head>
 <body>
@@ -66,7 +68,7 @@ th{background:#65caff0c;color:#a9c5dc}
 <header><div class="shell nav">
 <a class="brand" href="#" onclick="showPage('home');return false"><span class="logo">OBA</span><span>OFFICIAL LEAGUE HUB<small>BASKETBALL ASSOCIATION</small></span></a>
 <nav class="navlinks">
-<button class="active" data-page="home">Home</button><button data-page="standings">Standings</button><button data-page="schedule">Schedule</button><button data-page="teams">Teams</button><button data-page="players">MVP Race</button><button data-page="playoffs">Playoffs</button><button data-page="admin">Admin</button>
+  <button class="active" data-page="home">Home</button><button data-page="standings">Standings</button><button data-page="schedule">Schedule</button><button data-page="teams">Teams</button><button data-page="players">MVP Race</button><button data-page="playoffs">Playoffs</button><button data-page="admin">Admin</button>
 </nav><span class="live">● LEAGUE HUB</span>
 </div></header>
 <main class="shell">
@@ -87,41 +89,48 @@ th{background:#65caff0c;color:#a9c5dc}
 <section class="page" id="teams"><div class="section-head"><div><div class="eyebrow">THE CLUBS</div><h2>OBA teams</h2><p>All eight teams competing in the season.</p></div></div><div class="team-grid" id="teamGrid"></div></section>
 <section class="page" id="players"><div class="section-head"><div><div class="eyebrow">PLAYER WATCH</div><h2>MVP race</h2><p>Player performance tracker.</p></div><span class="pill">STAT LEADERS</span></div><div class="notice">MVP statistics are awaiting your corrected data. The previous figures were outdated, so they are not displayed as confirmed.</div><div class="table-wrap"><table style="min-width:700px"><thead><tr><th>Player</th><th>Team</th><th>PPG</th><th>APG</th><th>RPG</th><th>SPG</th><th>BPG</th><th>3PG</th></tr></thead><tbody id="mvpBody"><tr><td colspan="8" class="empty">No confirmed MVP entries yet.</td></tr></tbody></table></div></section>
 <section class="page" id="playoffs"><div class="section-head"><div><div class="eyebrow">ROAD TO THE TITLE</div><h2>Playoffs</h2><p>Top four teams qualify after the regular season.</p></div></div><div class="grid2"><div class="card"><span class="pill">SEMIFINAL 1</span><h2 style="margin:16px 0 5px">1st Place <span class="muted">vs</span> 4th Place</h2><p class="muted" style="font-size:12px">The first seed takes on the fourth seed.</p></div><div class="card"><span class="pill">SEMIFINAL 2</span><h2 style="margin:16px 0 5px">2nd Place <span class="muted">vs</span> 3rd Place</h2><p class="muted" style="font-size:12px">The second seed takes on the third seed.</p></div></div><div class="card" style="margin-top:14px;text-align:center;padding:30px"><div class="eyebrow">THE GRAND FINAL</div><h2 style="font-size:28px;margin:12px 0">CHAMPIONSHIP GAME</h2><p class="muted" style="font-size:12px">Semifinal winner 1 vs Semifinal winner 2</p></div></section>
-<section class="page" id="admin"><div class="section-head"><div><div class="eyebrow">LEAGUE MANAGEMENT</div><h2>Admin update panel</h2><p>Make quick edits to the standings in this browser.</p></div><span class="pill">LOCAL EDITS</span></div><div class="notice">This is a front-end demo admin panel. Changes save in this browser only and are not shared with other visitors. To make live league-wide updates, connect a database and secure admin login before publishing.</div><div class="card"><h2 style="font-size:16px">Update a team's record</h2><div class="admin-grid"><div class="field"><label>TEAM</label><select id="editTeam"></select></div><div class="field"><label>WINS</label><input id="editWins" type="number" min="0" value="0"></div><div class="field"><label>LOSSES</label><input id="editLosses" type="number" min="0" value="0"></div><div class="field"><label>STREAK (e.g. W2 or L1)</label><input id="editStreak" value="—"></div></div><button class="btn" onclick="saveTeam()">SAVE TEAM RECORD</button><button class="btn secondary" onclick="resetData()" style="margin-left:7px">RESET DEMO DATA</button><p id="adminMessage" class="muted" style="font-size:11px"></p></div>
+<section class="page" id="admin"><div class="section-head"><div><div class="eyebrow">LEAGUE MANAGEMENT</div><h2>Admin control centre</h2><p>Sign in to manage the shared OBA league database.</p></div><span class="pill" id="adminStatus">SIGN IN REQUIRED</span></div>
+<div class="card" id="adminLoginCard"><h2 style="font-size:16px">Admin login</h2><p class="muted" style="font-size:11px">Only accounts added to the OBA admin list can make changes.</p><div class="admin-grid"><div class="field"><label>EMAIL</label><input id="adminEmail" type="email" autocomplete="username" placeholder="Your admin email"></div><div class="field"><label>PASSWORD</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Your password"></div></div><div class="admin-actions"><button class="btn" onclick="adminLogin()">SIGN IN</button><button class="btn secondary" onclick="adminLogout()" id="logoutButton" style="display:none">SIGN OUT</button></div><p id="loginMessage" class="muted" style="font-size:11px"></p></div>
+<div id="adminTools" hidden><div class="notice">You're signed in. Changes are saved to Supabase and shared with everyone visiting the league site.</div><div class="card"><h2 style="font-size:16px">Update a team's record</h2><div class="admin-grid"><div class="field"><label>TEAM</label><select id="editTeam"></select></div><div class="field"><label>WINS</label><input id="editWins" type="number" min="0" value="0"></div><div class="field"><label>LOSSES</label><input id="editLosses" type="number" min="0" value="0"></div><div class="field"><label>STREAK (e.g. W2 or L1)</label><input id="editStreak" value="—"></div></div><button class="btn" onclick="saveTeam()">SAVE TEAM RECORD</button><button class="btn secondary" onclick="resetData()" style="margin-left:7px">RESET DEMO DATA</button><p id="adminMessage" class="muted" style="font-size:11px"></p></div>
 <div class="card admin-section"><h2 style="font-size:16px">Record a completed game</h2><p class="muted" style="font-size:11px">Add a new result. The winner receives 3 points and both teams' records update automatically. Existing historical results are left untouched.</p><div class="admin-grid"><div class="field"><label>FIXTURE</label><select id="resultGame"></select></div><div class="field"><label>WINNER</label><select id="resultWinner"></select></div><div class="field"><label>WINNER SCORE</label><input id="winnerScore" type="number" min="0" placeholder="e.g. 52"></div><div class="field"><label>LOSER SCORE</label><input id="loserScore" type="number" min="0" placeholder="e.g. 41"></div></div><button class="btn" onclick="recordResult()">SAVE RESULT & UPDATE TABLE</button><p id="resultMessage" class="muted" style="font-size:11px"></p><div id="newResultsList" class="muted" style="font-size:11px;margin-top:10px"></div></div>
 <div class="card admin-section"><h2 style="font-size:16px">Manage MVP race</h2><p class="muted" style="font-size:11px">Add or update a player using the latest confirmed league stats.</p><div class="admin-grid"><div class="field"><label>PLAYER USERNAME</label><input id="mvpName" placeholder="@username"></div><div class="field"><label>TEAM</label><select id="mvpTeam"></select></div><div class="field"><label>PPG</label><input id="mvpPpg" type="number" min="0" step="0.1"></div><div class="field"><label>APG</label><input id="mvpApg" type="number" min="0" step="0.1"></div><div class="field"><label>RPG</label><input id="mvpRpg" type="number" min="0" step="0.1"></div><div class="field"><label>SPG</label><input id="mvpSpg" type="number" min="0" step="0.1"></div><div class="field"><label>BPG</label><input id="mvpBpg" type="number" min="0" step="0.1"></div><div class="field"><label>3PG</label><input id="mvp3pg" type="number" min="0" step="0.1"></div></div><button class="btn" onclick="saveMvp()">SAVE MVP PLAYER</button><p id="mvpMessage" class="muted" style="font-size:11px"></p></div>
 <div class="card admin-section"><h2 style="font-size:16px">Manage game dates & times</h2><p class="muted" style="font-size:11px">Choose a scheduled fixture and give it its own date, start time and timezone.</p>
 <div class="admin-grid"><div class="field"><label>FIXTURE</label><select id="editGame"></select></div><div class="field"><label>DATE</label><input id="gameDate" type="date"></div><div class="field"><label>START TIME</label><input id="gameTime" type="time"></div><div class="field"><label>TIMEZONE LABEL</label><select id="gameZone"><option>AEDT</option><option>AEST</option><option>AWST</option><option>ACDT</option><option>ACST</option><option>NZDT</option></select></div></div>
 <div class="admin-actions"><button class="btn" onclick="saveGame()">SAVE GAME TIME</button><button class="btn secondary" onclick="clearGameTime()">CLEAR GAME TIME</button></div><p id="gameMessage" class="muted" style="font-size:11px"></p></div>
-</section>
+<div class="card admin-section"><h2 style="font-size:16px">Team management</h2><p class="muted" style="font-size:11px">Create, rename or remove teams in the active season. Removing a team here does not delete archived seasons.</p><div class="admin-grid"><div class="field"><label>NEW TEAM NAME</label><input id="newTeamName" placeholder="e.g. Brisbane Ballers"></div><div class="field"><label>TEAM EMOJI</label><input id="newTeamEmoji" maxlength="8" placeholder="🏀"></div></div><button class="btn" onclick="createTeam()">CREATE TEAM</button><div class="divider" style="height:1px;background:#ffffff18;margin:18px 0"></div><div class="admin-grid"><div class="field"><label>SELECT TEAM TO EDIT / DELETE</label><select id="manageTeamSelect"></select></div><div class="field"><label>RENAME TEAM</label><input id="renameTeamName" placeholder="New team name"></div><div class="field"><label>CHANGE EMOJI</label><input id="renameTeamEmoji" maxlength="8" placeholder="🏀"></div></div><div class="admin-actions"><button class="btn secondary" onclick="updateTeamDetails()">SAVE TEAM CHANGES</button><button class="btn secondary" onclick="deleteTeam()">DELETE TEAM</button></div><p id="teamManageMessage" class="muted" style="font-size:11px"></p></div>
+<div class="card admin-section"><h2 style="font-size:16px">Season manager</h2><p class="muted" style="font-size:11px">Start a fresh season while preserving the current season as an archive.</p><div class="field"><label>NEW SEASON NAME</label><input id="newSeasonName" placeholder="e.g. OBA Season 2"></div><button class="btn" onclick="startNewSeason()">ARCHIVE CURRENT & START NEW SEASON</button><p id="seasonMessage" class="muted" style="font-size:11px"></p><p id="seasonArchiveList" class="muted" style="font-size:11px"></p></div>
+</div></section>
 </main>
 <footer class="footer"><div class="shell"><span>© OBA — OFFICIAL BASKETBALL ASSOCIATION</span><span>LEAGUE HUB • SEASON CENTRE</span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://xfedrgofifncliejzkwr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_-8XPGkr5_sdBanYetaJFww_s-HjYY1C";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let currentUser=null,isOBAAdmin=false,cloudAvailable=false;
 const initialTeams=[
 {name:"Melbourne United",w:3,l:0,pts:9,streak:"—",emoji:"🏙️"},
-{name:"Tangata-Whenua",w:2,l:1,pts:6,streak:"—",emoji:"🌊"},
+{name:"Tangata-Whenua",w:1,l:2,pts:3,streak:"—",emoji:"🌊"},
 {name:"Terrigal Terror",w:1,l:1,pts:3,streak:"—",emoji:"⚡"},
 {name:"Perth-Wildcats",w:1,l:2,pts:3,streak:"—",emoji:"🐾"},
 {name:"Pink-Puh-Panthers",w:1,l:1,pts:3,streak:"—",emoji:"🐆"},
 {name:"Pukaki-Hawks",w:1,l:1,pts:3,streak:"—",emoji:"🦅"},
-{name:"Anarchy-Federation",w:1,l:2,pts:3,streak:"—",emoji:"🔥"},
+{name:"Anarchy-Federation",w:2,l:1,pts:6,streak:"—",emoji:"🔥"},
 {name:"Routine-Rouges",w:0,l:2,pts:0,streak:"—",emoji:"🏀"}
 ];
-
-const results=[
+let results=JSON.parse(localStorage.getItem("obaResults")||"null")||[
 ["Terrigal Terror","Perth-Wildcats","Terrigal won"],
 ["Melbourne United","Pink-Puh-Panthers","Melbourne won"],
 ["Tangata-Whenua","Pukaki-Hawks","Tangata won"],
 ["Perth-Wildcats","Tangata-Whenua","Perth won"],
 ["Pink-Puh-Panthers","Routine-Rouges","Pink Puh won"],
-["Tangata-Whenua","Anarchy-Federation","Tangata won"],
+["Tangata-Whenua","Anarchy-Federation","Anarchy won"],
 ["Anarchy-Federation","Routine-Rouges","Anarchy won (FF)"],
 ["Pukaki-Hawks","Anarchy-Federation","Pukaki won (FF)"],
 ["Melbourne United","Perth-Wildcats","Melbourne won (FF)"],
 ["Melbourne United","Terrigal Terror","Melbourne won (FF)"]
 ];
-
-const rounds=[
+let rounds=JSON.parse(localStorage.getItem("obaRounds")||"null")||[
 [["Tangata-Whenua","Pukaki-Hawks"],["Terrigal Terror","Perth-Wildcats"],["Routine-Rouges","Anarchy-Federation"],["Pink-Puh-Panthers","Melbourne United"]],
 [["Tangata-Whenua","Perth-Wildcats"],["Pukaki-Hawks","Anarchy-Federation"],["Terrigal Terror","Melbourne United"],["Routine-Rouges","Pink-Puh-Panthers"]],
 [["Tangata-Whenua","Anarchy-Federation"],["Perth-Wildcats","Melbourne United"],["Pukaki-Hawks","Pink-Puh-Panthers"],["Terrigal Terror","Routine-Rouges"]],
@@ -130,200 +139,68 @@ const rounds=[
 [["Tangata-Whenua","Routine-Rouges"],["Pink-Puh-Panthers","Terrigal Terror"],["Melbourne United","Pukaki-Hawks"],["Anarchy-Federation","Perth-Wildcats"]],
 [["Tangata-Whenua","Terrigal Terror"],["Routine-Rouges","Pukaki-Hawks"],["Pink-Puh-Panthers","Perth-Wildcats"],["Melbourne United","Anarchy-Federation"]]
 ];
-
+   ];
+let seasonName=localStorage.getItem("obaSeasonName")||"OBA Season 1";
+let archivedSeasons=JSON.parse(localStorage.getItem("obaArchivedSeasons")||"[]");
 let teams=JSON.parse(localStorage.getItem("obaTeams")||"null")||initialTeams.map(t=>({...t}));
-
-function ordered(){
-return [...teams].sort((a,b)=>b.pts-a.pts||b.w-a.w||a.name.localeCompare(b.name))
-}
-
-function renderStandings(){
-let rows=ordered().map((t,i)=>`<tr><td class="rank">${i+1}</td><td class="team">${t.emoji} ${t.name}</td><td>${t.w}</td><td>${t.l}</td><td class="pts">${t.pts}</td><td class="streak">${t.streak||"—"}</td></tr>`).join("");
-document.getElementById("standingsBody").innerHTML=rows;
-document.getElementById("homeStandings").innerHTML=ordered().slice(0,4).map((t,i)=>`<div class="match"><div class="teams"><span class="rank">${i+1}</span> &nbsp;${t.emoji} ${t.name}<div class="sub">${t.w}-${t.l} record</div></div><div class="pts">${t.pts} PTS</div></div>`).join("");
-}
-
-function renderResults(){
-document.getElementById("homeResults").innerHTML=[...results].reverse().slice(0,5).map(r=>`<div class="match"><div><div class="teams">${r[0]} vs ${r[1]}</div><div class="sub">${r[2].includes("FF")?"Forfeit result recorded":"Match result recorded"}</div></div><span class="result">${r[2]}</span></div>`).join("")
-}
-
-function renderTeams(){
-document.getElementById("teamGrid").innerHTML=teams.map(t=>`<div class="team-card"><div class="emoji">${t.emoji}</div><h3>${t.name}</h3><p>${t.w} W • ${t.l} L • ${t.pts} PTS</p></div>`).join("")
-}
-
+function ordered(){return [...teams].sort((a,b)=>b.pts-a.pts||b.w-a.w||a.name.localeCompare(b.name))}
+function renderStandings(){let rows=ordered().map((t,i)=>`<tr><td class="rank">${i+1}</td><td class="team">${t.emoji} ${t.name}</td><td>${t.w}</td><td>${t.l}</td><td class="pts">${t.pts}</td><td class="streak">${t.streak||"—"}</td></tr>`).join("");document.getElementById("standingsBody").innerHTML=rows;document.getElementById("homeStandings").innerHTML=ordered().slice(0,4).map((t,i)=>`<div class="match"><div class="teams"><span class="rank">${i+1}</span> &nbsp;${t.emoji} ${t.name}<div class="sub">${t.w}-${t.l} record</div></div><div class="pts">${t.pts} PTS</div></div>`).join("");}
+function renderResults(){const recent=[...addedResults.map(r=>({a:r.a,b:r.b,label:`${r.winner} won (${r.score})`})),...results.slice().reverse().map(r=>({a:r[0],b:r[1],label:r[2]}))].slice(0,5);document.getElementById("homeResults").innerHTML=recent.map(r=>`<div class="match"><div><div class="teams">${r.a} vs ${r.b}</div><div class="sub">${r.label.includes("FF")?"Forfeit result recorded":"Match result recorded"}</div></div><span class="result">${r.label}</span></div>`).join("")}
+function renderTeams(){document.getElementById("teamGrid").innerHTML=teams.map(t=>`<div class="team-card"><div class="emoji">${t.emoji}</div><h3>${t.name}</h3><p>${t.w} W • ${t.l} L • ${t.pts} PTS</p></div>`).join("")}
 const defaultScheduledGames = {
-"Tangata-Whenua|Melbourne United": {date:"2026-12-04", time:"21:00", zone:"AEDT"},
-"Anarchy-Federation|Pink-Puh-Panthers": {date:"2026-12-04", time:"20:00", zone:"AEDT"},
-"Perth-Wildcats|Routine-Rouges": {date:"2026-12-05", time:"21:00", zone:"AEDT"},
-"Pukaki-Hawks|Terrigal Terror": {date:"2026-12-05", time:"20:00", zone:"AEDT"}
+  "Tangata-Whenua|Melbourne United": {date:"2026-12-04", time:"21:00", zone:"AEDT"},
+  "Anarchy-Federation|Pink-Puh-Panthers": {date:"2026-12-04", time:"20:00", zone:"AEDT"},
+  "Perth-Wildcats|Routine-Rouges": {date:"2026-12-05", time:"21:00", zone:"AEDT"},
+  "Pukaki-Hawks|Terrigal Terror": {date:"2026-12-05", time:"20:00", zone:"AEDT"}
 };
-
 let scheduledGames=JSON.parse(localStorage.getItem("obaGames")||"null")||{...defaultScheduledGames};
-
 function renderSchedule(){
-document.getElementById("roundTabs").innerHTML=rounds.map((r,i)=>`<button class="${i===3?"active":""}" onclick="showRound(${i})">ROUND ${i+1}</button>`).join("");
-document.getElementById("roundContent").innerHTML=rounds.map((r,i)=>`<div class="round ${i===3?"active":""}" id="round${i}"><div class="card">${r.map((m,j)=>{
-const key=m[0]+"|"+m[1], game=scheduledGames[key];
-return `<div class="match"><div style="flex:1"><div class="teams">${m[0]}</div><div class="sub">GAME ${i*4+j+1}</div></div><span class="pill">VS</span><div style="flex:1;text-align:right"><div class="teams">${m[1]}</div><div class="sub">${game && game.date && game.time ? new Date(game.date+"T12:00:00").toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" • "+new Date("2000-01-01T"+game.time).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})+" "+game.zone : "Date and time TBA"}</div></div></div>`;
-}).join("")}</div></div>`).join("");
+  document.getElementById("roundTabs").innerHTML=rounds.map((r,i)=>`<button class="${i===3?"active":""}" onclick="showRound(${i})">ROUND ${i+1}</button>`).join("");
+  document.getElementById("roundContent").innerHTML=rounds.map((r,i)=>`<div class="round ${i===3?"active":""}" id="round${i}"><div class="card">${r.map((m,j)=>{
+    const key=m[0]+"|"+m[1], game=scheduledGames[key];
+    return `<div class="match"><div style="flex:1"><div class="teams">${m[0]}</div><div class="sub">GAME ${i*4+j+1}</div></div><span class="pill">VS</span><div style="flex:1;text-align:right"><div class="teams">${m[1]}</div><div class="sub">${game && game.date && game.time ? new Date(game.date+"T12:00:00").toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" • "+new Date("2000-01-01T"+game.time).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})+" "+game.zone : "Date and time TBA"}</div></div></div>`;
+  }).join("")}</div></div>`).join("");
 }
-
-function showRound(i){
-document.querySelectorAll(".round").forEach(x=>x.classList.remove("active"));
-document.getElementById("round"+i).classList.add("active");
-document.querySelectorAll("#roundTabs button").forEach((x,j)=>x.classList.toggle("active",i===j))
-}
-
-function showPage(id){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-document.getElementById(id).classList.add("active");
-document.querySelectorAll(".navlinks button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
-window.scrollTo({top:0,behavior:"smooth"})
-}
-
+function showRound(i){document.querySelectorAll(".round").forEach(x=>x.classList.remove("active"));document.getElementById("round"+i).classList.add("active");document.querySelectorAll("#roundTabs button").forEach((x,j)=>x.classList.toggle("active",i===j))}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".navlinks button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".navlinks button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-
-function fillAdmin(){
-document.getElementById("editTeam").innerHTML=teams.map(t=>`<option>${t.name}</option>`).join("");
-loadEdit()
-}
-
-function loadEdit(){
-let t=teams.find(x=>x.name===document.getElementById("editTeam").value)||teams[0];
-document.getElementById("editWins").value=t.w;
-document.getElementById("editLosses").value=t.l;
-document.getElementById("editStreak").value=t.streak||"—"
-}
-
+function fillAdmin(){document.getElementById("editTeam").innerHTML=teams.map(t=>`<option>${t.name}</option>`).join("");const ms=document.getElementById("manageTeamSelect");if(ms){const prior=ms.value;ms.innerHTML=teams.map(t=>`<option value="${t.name}">${t.name}</option>`).join("");if(teams.some(t=>t.name===prior))ms.value=prior;loadTeamDetails()}loadEdit()}
+function loadEdit(){let t=teams.find(x=>x.name===document.getElementById("editTeam").value)||teams[0];document.getElementById("editWins").value=t.w;document.getElementById("editLosses").value=t.l;document.getElementById("editStreak").value=t.streak||"—"}
 document.getElementById("editTeam").addEventListener("change",loadEdit);
-
-function saveTeam(){
-let t=teams.find(x=>x.name===document.getElementById("editTeam").value);
-t.w=Math.max(0,+document.getElementById("editWins").value||0);
-t.l=Math.max(0,+document.getElementById("editLosses").value||0);
-t.pts=t.w*3;
-t.streak=document.getElementById("editStreak").value||"—";
-localStorage.setItem("obaTeams",JSON.stringify(teams));
-renderAll();
-document.getElementById("adminMessage").textContent="Saved in this browser. Points recalculated at 3 per win."
-}
-
-function resetData(){
-teams=initialTeams.map(t=>({...t}));
-localStorage.removeItem("obaTeams");
-renderAll();
-document.getElementById("adminMessage").textContent="Demo data restored."
-}
-
-function gameKeys(){
-return rounds.flat().map(m=>m[0]+"|"+m[1])
-}
-
-function fillGameAdmin(){
-const sel=document.getElementById("editGame");
-sel.innerHTML=gameKeys().map(k=>`<option value="${k}">${k.replace("|"," vs ")}</option>`).join("");
-loadGameEdit()
-}
-
-function loadGameEdit(){
-const k=document.getElementById("editGame").value,g=scheduledGames[k]||{};
-document.getElementById("gameDate").value=g.date||"";
-document.getElementById("gameTime").value=g.time||"";
-document.getElementById("gameZone").value=g.zone||"AEDT"
-}
-
-function saveGame(){
-const k=document.getElementById("editGame").value,date=document.getElementById("gameDate").value,time=document.getElementById("gameTime").value,zone=document.getElementById("gameZone").value;
-if(!date||!time){
-document.getElementById("gameMessage").textContent="Add both a date and start time before saving.";
-return
-}
-scheduledGames[k]={date,time,zone};
-localStorage.setItem("obaGames",JSON.stringify(scheduledGames));
-renderSchedule();
-loadGameEdit();
-document.getElementById("gameMessage").textContent="Game date and time saved in this browser."
-}
-
-function clearGameTime(){
-const k=document.getElementById("editGame").value;
-delete scheduledGames[k];
-localStorage.setItem("obaGames",JSON.stringify(scheduledGames));
-renderSchedule();
-loadGameEdit();
-document.getElementById("gameMessage").textContent="Game time cleared. It will show as TBA."
-}
-
+function saveTeam(){let t=teams.find(x=>x.name===document.getElementById("editTeam").value);t.w=Math.max(0,+document.getElementById("editWins").value||0);t.l=Math.max(0,+document.getElementById("editLosses").value||0);t.pts=t.w*3;t.streak=document.getElementById("editStreak").value||"—";persistLeagueState();renderAll();document.getElementById("adminMessage").textContent="Team record saved and synced."}
+function resetData(){if(!isOBAAdmin){document.getElementById("adminMessage").textContent="Sign in as an OBA admin first.";return}if(!confirm("Restore the original demo team records? This will replace current team records."))return;teams=initialTeams.map(t=>({...t}));persistLeagueState();renderAll();document.getElementById("adminMessage").textContent="Original team records restored and synced."}
+function gameKeys(){return rounds.flat().map(m=>m[0]+"|"+m[1])}
+function fillGameAdmin(){const sel=document.getElementById("editGame");sel.innerHTML=gameKeys().map(k=>`<option value="${k}">${k.replace("|"," vs ")}</option>`).join("");loadGameEdit()}
+function loadGameEdit(){const k=document.getElementById("editGame").value,g=scheduledGames[k]||{};document.getElementById("gameDate").value=g.date||"";document.getElementById("gameTime").value=g.time||"";document.getElementById("gameZone").value=g.zone||"AEDT"}
+function saveGame(){const k=document.getElementById("editGame").value,date=document.getElementById("gameDate").value,time=document.getElementById("gameTime").value,zone=document.getElementById("gameZone").value;if(!date||!time){document.getElementById("gameMessage").textContent="Add both a date and start time before saving.";return}scheduledGames[k]={date,time,zone};persistLeagueState();renderSchedule();loadGameEdit();document.getElementById("gameMessage").textContent="Game date and time saved and synced."}
+function clearGameTime(){const k=document.getElementById("editGame").value;delete scheduledGames[k];persistLeagueState();renderSchedule();loadGameEdit();document.getElementById("gameMessage").textContent="Game time cleared and synced. It will show as TBA."}
 let addedResults=JSON.parse(localStorage.getItem("obaAddedResults")||"[]");
 let mvpPlayers=JSON.parse(localStorage.getItem("obaMvpPlayers")||"[]");
-
-function fillResultAdmin(){
-const sel=document.getElementById("resultGame");
-sel.innerHTML=gameKeys().map(k=>`<option value="${k}">${k.replace("|"," vs ")}</option>`).join("");
-fillResultWinner()
-}
-
-function fillResultWinner(){
-const [a,b]=(document.getElementById("resultGame").value||"").split("|");
-document.getElementById("resultWinner").innerHTML=[a,b].filter(Boolean).map(n=>`<option>${n}</option>`).join("")
-}
-
+function fillResultAdmin(){const sel=document.getElementById("resultGame");sel.innerHTML=gameKeys().map(k=>`<option value="${k}">${k.replace("|"," vs ")}</option>`).join("");fillResultWinner()}
+function fillResultWinner(){const [a,b]=(document.getElementById("resultGame").value||"").split("|");document.getElementById("resultWinner").innerHTML=[a,b].filter(Boolean).map(n=>`<option>${n}</option>`).join("")}
 document.getElementById("resultGame").addEventListener("change",fillResultWinner);
+function recordResult(){const [a,b]=document.getElementById("resultGame").value.split("|"),winner=document.getElementById("resultWinner").value,ws=Number(document.getElementById("winnerScore").value),ls=Number(document.getElementById("loserScore").value);if(!a||!b||!Number.isFinite(ws)||!Number.isFinite(ls)||document.getElementById("winnerScore").value===""||document.getElementById("loserScore").value===""||ws<=ls){document.getElementById("resultMessage").textContent="Enter both scores and make sure the winner has the higher score.";return}const loser=winner===a?b:a,wt=teams.find(t=>t.name===winner),lt=teams.find(t=>t.name===loser);wt.w++;wt.pts=wt.w*3;lt.l++;addedResults.unshift({a,b,winner,score:winner===a?`${ws}-${ls}`:`${ls}-${ws}`});persistLeagueState();renderAll();document.getElementById("resultMessage").textContent=`Saved: ${winner} won ${ws}-${ls}. Standings updated and synced.`;document.getElementById("winnerScore").value="";document.getElementById("loserScore").value="";document.getElementById("newResultsList").innerHTML=addedResults.slice(0,5).map(r=>`${r.a} vs ${r.b} — ${r.winner} won (${r.score})`).join("<br>")}
+function saveMvp(){const name=document.getElementById("mvpName").value.trim().replace(/^@/,"");if(!name){document.getElementById("mvpMessage").textContent="Enter a player username.";return}const player={name:"@"+name,team:document.getElementById("mvpTeam").value,ppg:+document.getElementById("mvpPpg").value||0,apg:+document.getElementById("mvpApg").value||0,rpg:+document.getElementById("mvpRpg").value||0,spg:+document.getElementById("mvpSpg").value||0,bpg:+document.getElementById("mvpBpg").value||0,three:+document.getElementById("mvp3pg").value||0};const i=mvpPlayers.findIndex(p=>p.name.toLowerCase()===player.name.toLowerCase());if(i>=0)mvpPlayers[i]=player;else mvpPlayers.push(player);persistLeagueState();renderMvp();document.getElementById("mvpMessage").textContent="MVP player saved and synced."}
+function renderMvp(){const body=document.getElementById("mvpBody");body.innerHTML=mvpPlayers.length?mvpPlayers.slice().sort((a,b)=>b.ppg-a.ppg).map(p=>`<tr><td class="team">${p.name}</td><td>${p.team}</td><td>${p.ppg}</td><td>${p.apg}</td><td>${p.rpg}</td><td>${p.spg}</td><td>${p.bpg}</td><td>${p.three}</td></tr>`).join(""):`<tr><td colspan="8" class="empty">No confirmed MVP entries yet.</td></tr>`}
+function renderAll(){renderStandings();renderResults();renderTeams();fillAdmin();document.getElementById("mvpTeam").innerHTML=teams.map(t=>`<option>${t.name}</option>`).join("");renderMvp();renderArchiveList() }
+function snapshotLeague(){return {seasonName,teams,rounds,results,scheduledGames,addedResults,mvpPlayers,archivedSeasons}}
+function cacheLeague(){localStorage.setItem("obaTeams",JSON.stringify(teams));localStorage.setItem("obaGames",JSON.stringify(scheduledGames));localStorage.setItem("obaAddedResults",JSON.stringify(addedResults));localStorage.setItem("obaMvpPlayers",JSON.stringify(mvpPlayers));localStorage.setItem("obaSeasonName",seasonName);localStorage.setItem("obaArchivedSeasons",JSON.stringify(archivedSeasons));localStorage.setItem("obaRounds",JSON.stringify(rounds));localStorage.setItem("obaResults",JSON.stringify(results))}
+async function persistLeagueState(){cacheLeague();if(!isOBAAdmin)return;const {error}=await supabaseClient.from("oba_league_state").upsert({id:1,state:snapshotLeague(),updated_at:new Date().toISOString()});if(error){console.error(error);const el=document.getElementById("adminMessage");if(el)el.textContent="Saved locally, but cloud sync failed: "+error.message;}}
+function applyLeagueState(st){if(!st)return;if(Array.isArray(st.teams))teams=st.teams;if(Array.isArray(st.rounds))rounds=st.rounds;if(Array.isArray(st.results))results=st.results;if(st.scheduledGames)scheduledGames=st.scheduledGames;if(Array.isArray(st.addedResults))addedResults=st.addedResults;if(Array.isArray(st.mvpPlayers))mvpPlayers=st.mvpPlayers;if(st.seasonName)seasonName=st.seasonName;if(Array.isArray(st.archivedSeasons))archivedSeasons=st.archivedSeasons;cacheLeague();renderAll();renderSchedule();fillGameAdmin();fillResultAdmin()}
+async function loadCloudState(){const {data,error}=await supabaseClient.from("oba_league_state").select("state").eq("id",1).maybeSingle();if(error){console.warn("Cloud data not available yet",error.message);cloudAvailable=false;return false}cloudAvailable=true;if(data&&data.state)applyLeagueState(data.state);else if(isOBAAdmin){await persistLeagueState()}return true}
+async function adminLogin(){const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;const msg=document.getElementById("loginMessage");if(!email||!password){msg.textContent="Enter your email and password.";return}msg.textContent="Signing in…";const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){msg.textContent="Login failed: "+error.message;return}currentUser=data.user;const {data:adminRow,error:adminError}=await supabaseClient.from("oba_admins").select("user_id").eq("user_id",currentUser.id).maybeSingle();if(adminError||!adminRow){await supabaseClient.auth.signOut();currentUser=null;msg.textContent="This account is not on the OBA admin list. Ask the league owner to approve it.";return}isOBAAdmin=true;document.getElementById("adminTools").hidden=false;document.getElementById("adminLoginCard").querySelector("#logoutButton").style.display="inline-flex";document.getElementById("adminStatus").textContent="ADMIN SIGNED IN";document.getElementById("adminStatus").style.color="var(--green)";msg.textContent="Signed in. Loading shared league data…";const loaded=await loadCloudState();if(!loaded){msg.textContent="Signed in, but the shared data table isn't ready. Run the OBA database migration SQL first.";return}msg.textContent="You're signed in and the shared league data is loaded.";}
+async function adminLogout(){await supabaseClient.auth.signOut();currentUser=null;isOBAAdmin=false;document.getElementById("adminTools").hidden=true;document.getElementById("adminStatus").textContent="SIGN IN REQUIRED";document.getElementById("adminStatus").style.color="";document.getElementById("loginMessage").textContent="Signed out."}
+function generateRoundRobin(teamList){const names=teamList.map(t=>t.name);if(names.length<2)return [];const list=[...names];if(list.length%2)list.push("BYE");const n=list.length,generated=[];for(let r=0;r<n-1;r++){const games=[];for(let i=0;i<n/2;i++){const a=list[i],b=list[n-1-i];if(a!=="BYE"&&b!=="BYE")games.push([a,b])}generated.push(games);list.splice(1,0,list.pop())}return generated}
+function createTeam(){if(!isOBAAdmin)return;const name=document.getElementById("newTeamName").value.trim(),emoji=document.getElementById("newTeamEmoji").value.trim()||"🏀",msg=document.getElementById("teamManageMessage");if(!name){msg.textContent="Enter a team name.";return}if(teams.some(t=>t.name.toLowerCase()===name.toLowerCase())){msg.textContent="That team already exists.";return}teams.push({name,emoji,w:0,l:0,pts:0,streak:"—"});rounds=generateRoundRobin(teams);renderAll();renderSchedule();fillGameAdmin();fillResultAdmin();persistLeagueState();document.getElementById("newTeamName").value="";document.getElementById("newTeamEmoji").value="";msg.textContent="Team created. Fixtures regenerated; existing results and scheduled dates have been kept where fixtures still match."}
+function loadTeamDetails(){const sel=document.getElementById("manageTeamSelect"),t=teams.find(x=>x.name===sel?.value)||teams[0];if(!t)return;document.getElementById("renameTeamName").value=t.name;document.getElementById("renameTeamEmoji").value=t.emoji||"🏀"}
+function updateTeamDetails(){if(!isOBAAdmin)return;const old=document.getElementById("manageTeamSelect").value,t=teams.find(x=>x.name===old),name=document.getElementById("renameTeamName").value.trim(),emoji=document.getElementById("renameTeamEmoji").value.trim()||t?.emoji;if(!t||!name)return;if(teams.some(x=>x!==t&&x.name.toLowerCase()===name.toLowerCase())){document.getElementById("teamManageMessage").textContent="Another team already uses that name.";return}const previous=t.name;t.name=name;t.emoji=emoji;rounds=rounds.map(r=>r.map(g=>g.map(n=>n===previous?name:n)));results=results.map(r=>r.map(v=>v===previous?name:v));addedResults=addedResults.map(r=>({...r,a:r.a===previous?name:r.a,b:r.b===previous?name:r.b,winner:r.winner===previous?name:r.winner}));scheduledGames=Object.fromEntries(Object.entries(scheduledGames).map(([k,v])=>[k.split("|").map(n=>n===previous?name:n).join("|"),v]));mvpPlayers=mvpPlayers.map(p=>({...p,team:p.team===previous?name:p.team}));renderAll();renderSchedule();fillGameAdmin();fillResultAdmin();persistLeagueState();document.getElementById("teamManageMessage").textContent="Team details updated and synced."}
+function deleteTeam(){if(!isOBAAdmin)return;const name=document.getElementById("manageTeamSelect").value;if(!name)return;if(teams.length<=2){document.getElementById("teamManageMessage").textContent="A season needs at least two teams. Create another team before deleting this one.";return}if(!confirm(`Remove ${name} from the active season? Existing result history and archived seasons will be kept. Fixtures will be regenerated for the remaining teams.`))return;teams=teams.filter(t=>t.name!==name);rounds=generateRoundRobin(teams);scheduledGames=Object.fromEntries(Object.entries(scheduledGames).filter(([k])=>!k.split("|").includes(name)));renderAll();renderSchedule();fillGameAdmin();fillResultAdmin();persistLeagueState();document.getElementById("teamManageMessage").textContent="Team removed from the active team list. Existing result history and archived seasons were kept."}
+function startNewSeason(){if(!isOBAAdmin)return;const name=document.getElementById("newSeasonName").value.trim();if(!name){document.getElementById("seasonMessage").textContent="Enter a name for the new season.";return}if(!confirm(`Archive ${seasonName} and start ${name}?`))return;archivedSeasons.unshift({seasonName,teams:JSON.parse(JSON.stringify(teams)),rounds:JSON.parse(JSON.stringify(rounds)),results:JSON.parse(JSON.stringify(results)),scheduledGames:JSON.parse(JSON.stringify(scheduledGames)),addedResults:JSON.parse(JSON.stringify(addedResults)),mvpPlayers:JSON.parse(JSON.stringify(mvpPlayers)),archivedAt:new Date().toISOString()});seasonName=name;teams=teams.map(t=>({...t,w:0,l:0,pts:0,streak:"—"}));rounds=generateRoundRobin(teams);results=[];scheduledGames={};addedResults=[];mvpPlayers=[];renderAll();renderSchedule();fillGameAdmin();fillResultAdmin();persistLeagueState();document.getElementById("newSeasonName").value="";document.getElementById("seasonMessage").textContent=`${name} started. Previous season archived.`}
+function renderArchiveList(){const el=document.getElementById("seasonArchiveList");if(el)el.textContent=archivedSeasons.length?"Archived seasons: "+archivedSeasons.map(s=>s.seasonName).join(" • "):"No previous seasons archived yet."}
+renderSchedule();renderAll();fillGameAdmin();fillResultAdmin();document.getElementById("editGame").addEventListener("change",loadGameEdit);document.getElementById("manageTeamSelect").addEventListener("change",loadTeamDetails);
+loadCloudState().then(ok=>{if(ok){const status=document.getElementById("adminStatus");if(status)status.textContent="LIVE DATA";}});
+supabaseClient.channel("oba-league-live").on("postgres_changes",{event:"*",schema:"public",table:"oba_league_state",filter:"id=eq.1"},payload=>{if(!isOBAAdmin&&payload.new?.state)applyLeagueState(payload.new.state)}).subscribe();
+supabaseClient.auth.getSession().then(async ({data})=>{if(data.session){currentUser=data.session.user;document.getElementById("loginMessage").textContent="A session was found. Sign in again if needed to verify admin access."}});
 
-function recordResult(){
-const [a,b]=document.getElementById("resultGame").value.split("|"),winner=document.getElementById("resultWinner").value,ws=Number(document.getElementById("winnerScore").value),ls=Number(document.getElementById("loserScore").value);
-if(!a||!b||!Number.isFinite(ws)||!Number.isFinite(ls)||document.getElementById("winnerScore").value===""||document.getElementById("loserScore").value===""||ws<=ls){
-document.getElementById("resultMessage").textContent="Enter both scores and make sure the winner has the higher score.";
-return
-}
-const loser=winner===a?b:a,wt=teams.find(t=>t.name===winner),lt=teams.find(t=>t.name===loser);
-wt.w++;
-wt.pts=wt.w*3;
-lt.l++;
-addedResults.unshift({a,b,winner,score:winner===a?`${ws}-${ls}`:`${ls}-${ws}`});
-localStorage.setItem("obaTeams",JSON.stringify(teams));
-localStorage.setItem("obaAddedResults",JSON.stringify(addedResults));
-renderAll();
-document.getElementById("resultMessage").textContent=`Saved: ${winner} won ${ws}-${ls}. Standings updated.`;
-document.getElementById("winnerScore").value="";
-document.getElementById("loserScore").value="";
-document.getElementById("newResultsList").innerHTML=addedResults.slice(0,5).map(r=>`${r.a} vs ${r.b} — ${r.winner} won (${r.score})`).join("<br>")
-}
-
-function saveMvp(){
-const name=document.getElementById("mvpName").value.trim().replace(/^@/,"");
-if(!name){
-document.getElementById("mvpMessage").textContent="Enter a player username.";
-return
-}
-const player={name:"@"+name,team:document.getElementById("mvpTeam").value,ppg:+document.getElementById("mvpPpg").value||0,apg:+document.getElementById("mvpApg").value||0,rpg:+document.getElementById("mvpRpg").value||0,spg:+document.getElementById("mvpSpg").value||0,bpg:+document.getElementById("mvpBpg").value||0,three:+document.getElementById("mvp3pg").value||0};
-const i=mvpPlayers.findIndex(p=>p.name.toLowerCase()===player.name.toLowerCase());
-if(i>=0)mvpPlayers[i]=player;
-else mvpPlayers.push(player);
-localStorage.setItem("obaMvpPlayers",JSON.stringify(mvpPlayers));
-renderMvp();
-document.getElementById("mvpMessage").textContent="MVP player saved in this browser."
-}
-
-function renderMvp(){
-const body=document.getElementById("mvpBody");
-body.innerHTML=mvpPlayers.length?mvpPlayers.slice().sort((a,b)=>b.ppg-a.ppg).map(p=>`<tr><td class="team">${p.name}</td><td>${p.team}</td><td>${p.ppg}</td><td>${p.apg}</td><td>${p.rpg}</td><td>${p.spg}</td><td>${p.bpg}</td><td>${p.three}</td></tr>`).join(""):`<tr><td colspan="8" class="empty">No confirmed MVP entries yet.</td></tr>`
-}
-
-function renderAll(){
-renderStandings();
-renderResults();
-renderTeams();
-fillAdmin();
-document.getElementById("mvpTeam").innerHTML=teams.map(t=>`<option>${t.name}</option>`).join("");
-renderMvp()
-}
-
-renderSchedule();
-renderAll();
-fillGameAdmin();
-fillResultAdmin();
-document.getElementById("editGame").addEventListener("change",loadGameEdit);
 </script>
-</body>
-</html>
+</body></html>
